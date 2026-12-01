@@ -332,6 +332,33 @@ class OwfsAdapter extends utils.Adapter {
         }
     }
 
+    /**
+     * Acknowledges a pending alarm: writes 0 to `latch.0` of every DS2408 (family 29) in the alarm directory, which
+     * clears all latches of the device and removes it from the directory. Then the alarm poll is re-armed.
+     * Other families have no latches and are left alone.
+     */
+    private async acknowledgeAlarm(): Promise<void> {
+        // The alarm directory exists on the OWFS mount only
+        if (this.path1wire) {
+            let dirs: string[] = [];
+            try {
+                dirs = await readdir(`${this.path1wire}/alarm`);
+            } catch {
+                // no alarm directory
+            }
+            for (const dir of dirs.filter(d => d.startsWith('29.'))) {
+                try {
+                    await writeFile(`${this.path1wire}/${dir}/latch.0`, '0');
+                    this.log.debug(`Alarm acknowledged on ${dir}`);
+                } catch (err) {
+                    this.log.warn(`Cannot acknowledge the alarm on ${dir}: ${errorToString(err)}`);
+                }
+            }
+        }
+        this.activeAlarm = false;
+        await this.setStateAsync('alarm', false, true);
+    }
+
     private async readWire(wire: Wire): Promise<void> {
         if (wire.iButton && !wire.property) {
             wire.property = 'r_address';
@@ -473,7 +500,11 @@ class OwfsAdapter extends utils.Adapter {
         }
 
         if (id === `${this.namespace}.alarm`) {
-            this.activeAlarm = !(state.val === false || state.val === 0 || state.val === '0' || state.val === 'false');
+            if (state.val === false || state.val === 0 || state.val === '0' || state.val === 'false') {
+                await this.acknowledgeAlarm();
+            } else {
+                this.activeAlarm = true;
+            }
             return;
         }
 
