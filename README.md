@@ -40,6 +40,9 @@ Before you must create the directory */mnt/1wire* with command `mkdir /mnt/1wire
 http://sourceforge.net/projects/owfs/
 
 ## Changelog
+### **WORK IN PROGRESS**
+- (@INgoRah) Reading the addresses also offers `sensed.0` - `sensed.7` and `sensed.ALL` (DS2408)
+
 ### 1.0.0 (2026-12-01)
 - (@GermanBluefox) BREAKING: The adapter was refactored to TypeScript and the settings dialog to JsonConfig. Requires Node.js >= 22.19.0 and admin >= 7.6.17 now
 - (@GermanBluefox) The list of the sensors can be sorted and filtered by name, ID and property (#26)

@@ -82,6 +82,15 @@ export const POSSIBLE_PROPERTIES = [
     'latch.7',
     'latch.ALL',
     'latch.BYTE',
+    'sensed.0',
+    'sensed.1',
+    'sensed.2',
+    'sensed.3',
+    'sensed.4',
+    'sensed.5',
+    'sensed.6',
+    'sensed.7',
+    'sensed.ALL',
     'sensed.BYTE',
 ];
 
