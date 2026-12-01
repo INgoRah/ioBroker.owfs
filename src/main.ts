@@ -401,12 +401,12 @@ class OwfsAdapter extends utils.Adapter {
 
         if (this.client) {
             const source = `/${wire.id}/${property}`;
-            this.log.debug(`Reading ${source}`);
+            this.log.silly(`Reading ${source}`);
             let value: string;
             try {
                 const result = await this.client.read(source);
                 value = (result.value || '0').trim();
-                this.log.debug(`Read result ${result.path}:${value}`);
+                this.log.silly(`Read result ${result.path}:${value}`);
             } catch (err) {
                 await this.setWireError(wire, source, err);
                 return;
@@ -415,11 +415,11 @@ class OwfsAdapter extends utils.Adapter {
         } else {
             const pathFile = `${this.path1wire}/${wire.id}/${property}`;
             // Read from a file
-            this.log.debug(`Reading ${pathFile}`);
+            this.log.silly(`Reading ${pathFile}`);
             let value: string;
             try {
                 value = await readFile(pathFile, 'utf8');
-                this.log.debug(`Read result ${pathFile}: ${value}`);
+                this.log.silly(`Read result ${pathFile}: ${value}`);
             } catch (err) {
                 await this.setWireError(wire, pathFile, err);
                 return;
