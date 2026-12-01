@@ -43,6 +43,7 @@ http://sourceforge.net/projects/owfs/
 ### **WORK IN PROGRESS**
 - (@INgoRah) Reading the addresses also offers `sensed.0` - `sensed.7` and `sensed.ALL` (DS2408)
 - (@INgoRah) Writing `false` to `alarm` clears the latches of the DS2408 in the alarm directory before the alarm poll is re-armed
+- (@INgoRah) New state `poll` to read on demand: `true` reads all wires, the name of a wire only that wire
 
 ### 1.0.0 (2026-12-01)
 - (@GermanBluefox) BREAKING: The adapter was refactored to TypeScript and the settings dialog to JsonConfig. Requires Node.js >= 22.19.0 and admin >= 7.6.17 now

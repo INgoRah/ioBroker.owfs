@@ -216,6 +216,20 @@ class OwfsAdapter extends utils.Adapter {
             return;
         }
 
+        // Writable trigger to poll in addition to the timers (see onStateChange)
+        await this.setObjectNotExistsAsync('poll', {
+            type: 'state',
+            common: {
+                name: 'Poll now (true = all wires, or the name of a wire)',
+                type: 'mixed',
+                role: 'state',
+                read: true,
+                write: true,
+                def: false,
+            },
+            native: {},
+        });
+
         this.pollAll();
 
         for (const wire of this.wires) {
@@ -271,6 +285,25 @@ class OwfsAdapter extends utils.Adapter {
         } else {
             this.log.error('Strange: interval started, but no one ports found for that');
         }
+    }
+
+    /** Value of the state `poll`: true reads all wires, the name (or state ID part) of a wire only that wire */
+    private pollOnDemand(val: ioBroker.StateValue): void {
+        if (val === false || val === 0 || val === '0' || val === 'false' || val === null) {
+            return;
+        }
+        if (typeof val === 'string' && val !== 'true' && val !== '1') {
+            const wire = this.wires.find(w => w._name === val || w.name === val);
+            if (!wire) {
+                this.log.warn(`Poll requested for unknown wire "${val}"`);
+                return;
+            }
+            this.log.debug(`Poll requested for ${val}`);
+            this.readWireSafe(wire);
+            return;
+        }
+        this.log.debug('Poll requested for all wires');
+        this.pollAll();
     }
 
     private readWires(wires: Wire[]): void {
@@ -505,6 +538,13 @@ class OwfsAdapter extends utils.Adapter {
             } else {
                 this.activeAlarm = true;
             }
+            return;
+        }
+
+        // poll on demand, e.g. from a script: true reads all wires, a wire name only that one
+        if (id === `${this.namespace}.poll`) {
+            this.pollOnDemand(state.val);
+            await this.setStateAsync('poll', false, true);
             return;
         }
 

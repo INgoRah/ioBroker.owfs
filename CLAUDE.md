@@ -71,6 +71,7 @@ The state objects used to be created with the deprecated `createChannel`/`create
 ### Known quirks kept on purpose
 
 - Every non-iButton property that contains `PIO` gets a **boolean** state, also `PIO.ALL` (value is a string like `"0,1"`) and `PIO.BYTE` (number). js-controller warns about the type for those. Not changed, because it would change the type of existing objects.
+- The state `owfs.0.poll` reads on demand: `true` all wires, the name of a wire only that one; it is reset to `false` (ack).
 - The alarm state is `owfs.0.alarm`; writing `false` (not acknowledged) clears the latches of the DS2408 (family 29) listed in the alarm directory (`latch.0` = 0) and re-arms the alarm poll. The alarm directory exists only on the OWFS mount, with owserver the alarm poll does nothing.
 - `getUniqueIndex('Sensor')` treats `Sensor1` as taken by `Sensor10_x` (prefix match), like the old dialog.
 
